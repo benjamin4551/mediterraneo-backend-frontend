@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mediterráneo - Recuperar Contraseña</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="recovery-container">
+      <div class="recovery-header">
+        <h2><i class="fas fa-key me-2"></i>Recuperar Contraseña</h2>
+        <p class="mb-0">Te ayudaremos a recuperar el acceso a tu cuenta</p>
+      </div>
+      <div class="recovery-body">
+        <!-- Paso 1: Ingresar email -->
+        <div id="step1">
+          <form id="recoveryForm">
+            <div class="mb-4">
+              <label class="form-label fw-bold">Correo electrónico asociado</label>
+              <input type="email" class="form-control" id="recoveryEmail" placeholder="usuario@mediterraneo.com" required>
+              <div class="form-text">Ingresa el correo electrónico que usaste para registrarte.</div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">Método de recuperación</label>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="recoveryMethod" id="emailMethod" value="email" checked>
+                <label class="form-check-label" for="emailMethod">
+                  <i class="fas fa-envelope me-2"></i>Enviar enlace por correo electrónico
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="recoveryMethod" id="smsMethod" value="sms">
+                <label class="form-check-label" for="smsMethod">
+                  <i class="fas fa-sms me-2"></i>Enviar código por SMS
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mb-3">
+              <i class="fas fa-paper-plane me-2"></i>Enviar Instrucciones
+            </button>
+          </form>
+
+          <div class="recovery-steps">
+            <h6 class="mb-3"><i class="fas fa-list-ol me-2"></i>Proceso de Recuperación</h6>
+            
+            <div class="step">
+              <div class="step-number">1</div>
+              <div>
+                <strong>Ingresa tu correo</strong>
+                <div class="text-muted small">Proporciona tu dirección de correo electrónico registrada</div>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-number">2</div>
+              <div>
+                <strong>Recibe las instrucciones</strong>
+                <div class="text-muted small">Te enviaremos un enlace o código de verificación</div>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-number">3</div>
+              <div>
+                <strong>Restablece tu contraseña</strong>
+                <div class="text-muted small">Crea una nueva contraseña segura para tu cuenta</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 2: Verificación -->
+        <div id="step2" style="display: none;">
+          <div class="text-center mb-4">
+            <i class="fas fa-shield-alt text-primary mb-3" style="font-size: 3rem;"></i>
+            <h4 class="mb-2">Verifica tu Identidad</h4>
+            <p class="text-muted">Hemos enviado un código de verificación a tu correo</p>
+          </div>
+
+          <div class="verification-code mb-4">
+            <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+            <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+            <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+            <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+            <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+            <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+          </div>
+
+          <div class="text-center mb-4">
+            <small class="text-muted">¿No recibiste el código? </small>
+            <a href="#" id="resendRecoveryCode" class="text-decoration-none">Reenviar código</a>
+          </div>
+
+          <button type="button" class="btn btn-primary w-100 mb-3" onclick="verifyRecoveryCode()">
+            <i class="fas fa-check me-2"></i>Verificar Código
+          </button>
+
+          <button type="button" class="btn btn-outline-secondary w-100" onclick="backToStep1()">
+            <i class="fas fa-arrow-left me-2"></i>Volver Atrás
+          </button>
+        </div>
+
+        <!-- Paso 3: Nueva contraseña -->
+        <div id="step3" style="display: none;">
+          <div class="text-center mb-4">
+            <i class="fas fa-lock text-success mb-3" style="font-size: 3rem;"></i>
+            <h4 class="mb-2">Nueva Contraseña</h4>
+            <p class="text-muted">Crea una nueva contraseña segura para tu cuenta</p>
+          </div>
+
+          <form id="newPasswordForm">
+            <div class="mb-3">
+              <label class="form-label fw-bold">Nueva Contraseña</label>
+              <input type="password" class="form-control" id="newPassword" required minlength="8">
+              <div class="form-text">
+                La contraseña debe tener al menos 8 caracteres, incluir una mayúscula, una minúscula, un número y un carácter especial.
+              </div>
+              <div class="password-strength mt-2">
+                <div class="progress" style="height: 5px;">
+                  <div class="progress-bar" id="passwordStrength" style="width: 0%"></div>
+                </div>
+                <small class="text-muted" id="passwordFeedback">Seguridad de la contraseña</small>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">Confirmar Contraseña</label>
+              <input type="password" class="form-control" id="confirmPassword" required>
+              <div class="form-text">Vuelve a escribir la contraseña para confirmar.</div>
+              <div class="invalid-feedback" id="passwordMatchError">Las contraseñas no coinciden</div>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 mb-3">
+              <i class="fas fa-save me-2"></i>Guardar Nueva Contraseña
+            </button>
+          </form>
+        </div>
+
+        <div class="text-center mt-4">
+          <a href="iniciosesion.html" class="text-decoration-none">
+            <i class="fas fa-arrow-left me-1"></i> Volver al inicio de sesión
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación -->
+  <div class="modal fade" id="recoveryModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-5">
+          <div class="mb-4">
+            <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+          </div>
+          <h4 class="mb-3" id="modalTitle">¡Instrucciones Enviadas!</h4>
+          <p class="text-muted mb-4" id="modalMessage">
+            Hemos enviado un enlace de recuperación a tu correo electrónico. 
+            Sigue las instrucciones para restablecer tu contraseña.
+          </p>
+          <div class="alert alert-info" id="modalAlert" style="display: none;">
+            <small>
+              <i class="fas fa-clock me-1"></i>
+              El enlace expirará en 1 hora por seguridad.
+            </small>
+          </div>
+          <button class="btn btn-primary w-100" data-bs-dismiss="modal" id="modalButton">Entendido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let currentStep = 1;
+    let recoveryEmail = '';
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeRecovery();
+    });
+
+    function initializeRecovery() {
+      // Inicializar inputs de verificación
+      const inputs = document.querySelectorAll('.verification-digit');
+      inputs.forEach((input, index) => {
+        input.addEventListener('input', (e) => {
+          e.target.value = e.target.value.replace(/[^0-9]/g, '');
+          if (e.target.value && index < inputs.length - 1) {
+            inputs[index + 1].focus();
+          }
+        });
+        
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !e.target.value && index > 0) {
+            inputs[index - 1].focus();
+          }
+        });
+      });
+
+      // Validar fuerza de contraseña
+      document.getElementById('newPassword').addEventListener('input', validatePasswordStrength);
+      document.getElementById('confirmPassword').addEventListener('input', validatePasswordMatch);
+    }
+
+    function showStep(step) {
+      document.getElementById('step1').style.display = step === 1 ? 'block' : 'none';
+      document.getElementById('step2').style.display = step === 2 ? 'block' : 'none';
+      document.getElementById('step3').style.display = step === 3 ? 'block' : 'none';
+      currentStep = step;
+    }
+
+    document.getElementById('recoveryForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      recoveryEmail = document.getElementById('recoveryEmail').value;
+      const method = document.querySelector('input[name="recoveryMethod"]:checked').value;
+      
+      if (!recoveryEmail) {
+        alert('Por favor ingresa tu correo electrónico');
+        return;
+      }
+
+      // Simular envío de instrucciones
+      simulateSendRecovery(recoveryEmail, method);
+    });
+
+    function simulateSendRecovery(email, method) {
+      // En producción, esto llamaría a la API
+      console.log(`Enviando recuperación a ${email} via ${method}`);
+      
+      showStep(2);
+      showModal(
+        '¡Instrucciones Enviadas!',
+        `Hemos enviado un ${method === 'email' ? 'enlace de recuperación' : 'código de verificación'} a ${email}.`,
+        true
+      );
+    }
+
+    function verifyRecoveryCode() {
+      const inputs = document.querySelectorAll('.verification-digit');
+      const code = Array.from(inputs).map(input => input.value).join('');
+      
+      if (code.length !== 6) {
+        alert('Por favor ingresa el código de verificación completo');
+        return;
+      }
+
+      // Simular verificación (en producción, verificaría con la API)
+      if (code === '123456') { // Código de prueba
+        showStep(3);
+      } else {
+        alert('Código incorrecto. Por favor, intenta nuevamente.');
+        // Limpiar inputs
+        inputs.forEach(input => input.value = '');
+        inputs[0].focus();
+      }
+    }
+
+    function backToStep1() {
+      showStep(1);
+    }
+
+    function validatePasswordStrength() {
+      const password = document.getElementById('newPassword').value;
+      const strengthBar = document.getElementById('passwordStrength');
+      const feedback = document.getElementById('passwordFeedback');
+      
+      let strength = 0;
+      let feedbackText = '';
+
+      // Verificar longitud
+      if (password.length >= 8) strength += 25;
+      
+      // Verificar mayúsculas y minúsculas
+      if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 25;
+      
+      // Verificar números
+      if (/\d/.test(password)) strength += 25;
+      
+      // Verificar caracteres especiales
+      if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) strength += 25;
+
+      // Actualizar barra y texto
+      strengthBar.style.width = strength + '%';
+      
+      if (strength < 50) {
+        strengthBar.className = 'progress-bar bg-danger';
+        feedbackText = 'Contraseña débil';
+      } else if (strength < 75) {
+        strengthBar.className = 'progress-bar bg-warning';
+        feedbackText = 'Contraseña media';
+      } else {
+        strengthBar.className = 'progress-bar bg-success';
+        feedbackText = 'Contraseña fuerte';
+      }
+      
+      feedback.textContent = feedbackText;
+    }
+
+    function validatePasswordMatch() {
+      const password = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const errorDiv = document.getElementById('passwordMatchError');
+      
+      if (confirmPassword && password !== confirmPassword) {
+        errorDiv.style.display = 'block';
+        document.getElementById('confirmPassword').classList.add('is-invalid');
+      } else {
+        errorDiv.style.display = 'none';
+        document.getElementById('confirmPassword').classList.remove('is-invalid');
+      }
+    }
+
+    document.getElementById('newPasswordForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const password = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      
+      if (password !== confirmPassword) {
+        alert('Las contraseñas no coinciden');
+        return;
+      }
+
+      if (password.length < 8) {
+        alert('La contraseña debe tener al menos 8 caracteres');
+        return;
+      }
+
+      // Simular cambio de contraseña (en producción, enviaría a la API)
+      simulatePasswordChange(password);
+    });
+
+    function simulatePasswordChange(newPassword) {
+      console.log(`Cambiando contraseña para ${recoveryEmail}`);
+      
+      showModal(
+        '¡Contraseña Actualizada!',
+        'Tu contraseña ha sido restablecida exitosamente. Ahora puedes iniciar sesión con tu nueva contraseña.',
+        false
+      );
+      
+      // Redirigir al login después de 3 segundos
+      setTimeout(() => {
+        window.location.href = 'iniciosesion.html';
+      }, 3000);
+    }
+
+    function showModal(title, message, showAlert) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      document.getElementById('modalAlert').style.display = showAlert ? 'block' : 'none';
+      
+      const modal = new bootstrap.Modal(document.getElementById('recoveryModal'));
+      modal.show();
+    }
+
+    document.getElementById('resendRecoveryCode').addEventListener('click', function(e) {
+      e.preventDefault();
+      // Simular reenvío de código
+      alert('Se ha reenviado el código de verificación a tu correo electrónico.');
+    });
+  </script>
+</body>
+</html>

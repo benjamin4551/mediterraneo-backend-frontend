@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mediterráneo - Pedido Online</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="catalogo.html">
+        <i class="fas fa-utensils me-2"></i>Mediterráneo
+      </a>
+      <div class="d-flex">
+        <a href="catalogo.html" class="btn btn-outline-primary me-2">
+          <i class="fas fa-arrow-left me-1"></i> Seguir Comprando
+        </a>
+        <span class="btn btn-primary position-relative">
+          <i class="fas fa-shopping-cart me-1"></i> Carrito
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" data-cart-count>
+            0
+          </span>
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-5">
+    <div class="row">
+      <!-- Columna de Items del Carrito -->
+      <div class="col-lg-8">
+        <!-- Header del Carrito -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2>Tu Pedido</h2>
+          <button class="btn btn-outline-danger btn-sm" data-cart-clear>
+            <i class="fas fa-trash me-1"></i> Vaciar Carrito
+          </button>
+        </div>
+
+        <!-- Items del Carrito -->
+        <div class="order-card card">
+          <div class="card-body">
+            <div id="cart-container" style="min-height: 200px;">
+              <div class="text-center p-5">
+                <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
+                <p>Cargando carrito...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Información de Entrega -->
+        <div class="order-card card mt-4">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="fas fa-truck me-2"></i>Información de Entrega
+            </h5>
+          </div>
+          <div class="card-body">
+            <form id="deliveryForm">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Dirección *</label>
+                  <input type="text" class="form-control" name="street" placeholder="Calle, número, piso" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Ciudad *</label>
+                  <input type="text" class="form-control" name="city" placeholder="Ciudad" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Código Postal *</label>
+                  <input type="text" class="form-control" name="zipCode" placeholder="28001" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Referencias</label>
+                  <input type="text" class="form-control" name="references" placeholder="Puntos de referencia cercanos">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Teléfono de contacto *</label>
+                  <input type="tel" class="form-control" name="phone" placeholder="+34 600 000 000" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Horario de entrega</label>
+                  <select class="form-select" name="deliveryTime">
+                    <option value="asap">Lo antes posible</option>
+                    <option value="12:00-13:00">12:00 - 13:00</option>
+                    <option value="13:00-14:00">13:00 - 14:00</option>
+                    <option value="14:00-15:00">14:00 - 15:00</option>
+                    <option value="20:00-21:00">20:00 - 21:00</option>
+                    <option value="21:00-22:00">21:00 - 22:00</option>
+                  </select>
+                </div>
+                <div class="col-12 mb-3">
+                  <label class="form-label">Instrucciones especiales</label>
+                  <textarea class="form-control" name="specialInstructions" rows="3" placeholder="Instrucciones para el repartidor..."></textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Información de Contacto -->
+        <div class="order-card card mt-4">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="fas fa-user me-2"></i>Información de Contacto
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Nombre completo *</label>
+                <input type="text" class="form-control" name="contactName" placeholder="Juan Pérez" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Email *</label>
+                <input type="email" class="form-control" name="email" placeholder="juan@ejemplo.com" required>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna del Resumen -->
+      <div class="col-lg-4">
+        <!-- Resumen del Pedido -->
+        <div class="order-card card sticky-top" style="top: 100px;">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="fas fa-receipt me-2"></i>Resumen del Pedido
+            </h5>
+          </div>
+          <div class="card-body">
+            <div id="checkout-summary">
+              <!-- El resumen se carga dinámicamente -->
+            </div>
+            
+            <hr class="my-3">
+            
+            <!-- Método de Pago -->
+            <div class="mb-3">
+              <label class="form-label fw-bold">Método de Pago</label>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="paymentMethod" id="cardPayment" value="card" checked>
+                <label class="form-check-label" for="cardPayment">
+                  <i class="fas fa-credit-card me-2"></i>Tarjeta de Crédito/Débito
+                </label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="paymentMethod" id="cashPayment" value="cash">
+                <label class="form-check-label" for="cashPayment">
+                  <i class="fas fa-money-bill me-2"></i>Efectivo en Entrega
+                </label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="paymentMethod" id="paypalPayment" value="paypal">
+                <label class="form-check-label" for="paypalPayment">
+                  <i class="fab fa-paypal me-2"></i>PayPal
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="paymentMethod" id="transferPayment" value="transfer">
+                <label class="form-check-label" for="transferPayment">
+                  <i class="fas fa-university me-2"></i>Transferencia Bancaria
+                </label>
+              </div>
+            </div>
+
+            <!-- Términos y Condiciones -->
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="termsCheck" required>
+              <label class="form-check-label small" for="termsCheck">
+                Acepto los <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">términos y condiciones</a> y la <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">política de privacidad</a>
+              </label>
+            </div>
+
+            <!-- Botón de Confirmación -->
+            <button class="btn btn-primary w-100 btn-lg" id="confirmOrderBtn" onclick="confirmOrder(); return false;">
+              <i class="fas fa-credit-card me-2"></i>Confirmar Pedido
+            </button>
+
+            <!-- Información de Seguridad -->
+            <div class="text-center mt-3">
+              <small class="text-muted">
+                <i class="fas fa-lock me-1"></i>
+                Pago 100% seguro y encriptado
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Información de Ayuda -->
+        <div class="card mt-4">
+          <div class="card-body text-center">
+            <i class="fas fa-headset fa-2x text-primary mb-2"></i>
+            <h6>¿Necesitas ayuda?</h6>
+            <p class="text-muted small mb-2">Estamos aquí para ayudarte con tu pedido</p>
+            <a href="tel:+34900123456" class="btn btn-outline-primary btn-sm">
+              <i class="fas fa-phone me-1"></i>Llamar
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Términos y Condiciones -->
+  <div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Términos y Condiciones</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <h6>1. Aceptación de los Términos</h6>
+          <p>Al realizar un pedido en Mediterráneo, aceptas nuestros términos y condiciones de servicio.</p>
+          
+          <h6>2. Precios y Pagos</h6>
+          <p>Todos los precios incluyen IVA. Los precios pueden variar sin previo aviso.</p>
+          
+          <h6>3. Entrega</h6>
+          <p>El tiempo de entrega estimado es de 30-45 minutos. Puede variar según la demanda y condiciones climáticas.</p>
+          
+          <h6>4. Cancelaciones</h6>
+          <p>Puedes cancelar tu pedido dentro de los primeros 10 minutos después de realizarlo.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Política de Privacidad -->
+  <div class="modal fade" id="privacyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Política de Privacidad</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <h6>1. Recopilación de Información</h6>
+          <p>Recopilamos información necesaria para procesar tu pedido y mejorar tu experiencia.</p>
+          
+          <h6>2. Uso de la Información</h6>
+          <p>Tu información se utiliza exclusivamente para procesar pedidos y comunicarnos contigo.</p>
+          
+          <h6>3. Seguridad</h6>
+          <p>Implementamos medidas de seguridad para proteger tu información personal.</p>
+          
+          <h6>4. Derechos del Usuario</h6>
+          <p>Tienes derecho a acceder, rectificar y eliminar tu información personal.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/cart.js"></script>
+  <script>
+    // Cargar página
+    document.addEventListener('DOMContentLoaded', function() {
+      // Actualizar UI del carrito
+      CartManager.updateCartUI();
+
+      // Cargar información del usuario si está disponible
+      loadUserInfo();
+    });
+
+    // Cargar información del usuario
+    function loadUserInfo() {
+      if (AppState.currentUser) {
+        const contactName = document.querySelector('input[name="contactName"]');
+        const email = document.querySelector('input[name="email"]');
+        const phone = document.querySelector('input[name="phone"]');
+
+        if (contactName && !contactName.value) {
+          contactName.value = AppState.currentUser.name || '';
+        }
+        if (email && !email.value) {
+          email.value = AppState.currentUser.email || '';
+        }
+        if (phone && !phone.value && AppState.currentUser.phone) {
+          phone.value = AppState.currentUser.phone;
+        }
+
+        // Cargar dirección si existe
+        if (AppState.currentUser.address) {
+          const street = document.querySelector('input[name="street"]');
+          const city = document.querySelector('input[name="city"]');
+          const zipCode = document.querySelector('input[name="zipCode"]');
+
+          if (street && AppState.currentUser.address.street) {
+            street.value = AppState.currentUser.address.street;
+          }
+          if (city && AppState.currentUser.address.city) {
+            city.value = AppState.currentUser.address.city;
+          }
+          if (zipCode && AppState.currentUser.address.zipCode) {
+            zipCode.value = AppState.currentUser.address.zipCode;
+          }
+        }
+      }
+    }
+
+    // Confirmar pedido
+    async function confirmOrder() {
+      const confirmBtn = document.getElementById('confirmOrderBtn');
+      const originalText = confirmBtn.innerHTML;
+
+      try {
+        // Validar formulario
+        if (!validateForm()) {
+          return;
+        }
+
+        // Validar que haya items en el carrito
+        if (!AppState.cart || AppState.cart.length === 0) {
+          alert('El carrito está vacío');
+          return;
+        }
+
+        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Procesando...';
+        confirmBtn.disabled = true;
+
+        // Obtener datos del formulario
+        const formData = getFormData();
+        const paymentMethodElement = document.querySelector('input[name="paymentMethod"]:checked');
+        const paymentMethod = paymentMethodElement ? paymentMethodElement.value : 'cash';
+        
+        console.log('💳 Método de pago seleccionado:', paymentMethod);
+        
+        // Calcular total
+        const totals = CartManager.calculateTotals();
+        const orderNumber = 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        
+        // Guardar información del pedido en localStorage
+        const orderData = {
+          orderNumber: orderNumber,
+          date: new Date().toLocaleString('es-ES'),
+          items: AppState.cart,
+          deliveryInfo: {
+            street: formData.street,
+            city: formData.city,
+            zipCode: formData.zipCode,
+            phone: formData.phone,
+            references: formData.references,
+            deliveryTime: formData.deliveryTime
+          },
+          contactInfo: {
+            name: formData.contactName,
+            email: formData.email
+          },
+          totals: totals,
+          paymentMethod: paymentMethod,
+          status: 'pendiente'
+        };
+        
+        localStorage.setItem('currentOrder', JSON.stringify(orderData));
+        console.log('📦 Pedido guardado localmente:', orderData);
+
+        // Intentar enviar el pedido al backend para registrarlo en el sistema
+        (async () => {
+          try {
+            // Resolver IDs de producto robustamente
+            function resolveProductId(item) {
+              if (!item) return null;
+              // If item has a nested product object
+              const p = item.product || item.productId || null;
+              if (!p) {
+                // try top-level ids
+                if (item._id) return item._id;
+                if (item.id) return item.id;
+                return null;
+              }
+              if (typeof p === 'string') return p;
+              if (p._id) return p._id;
+              if (p.id) return p.id;
+              // sometimes the product object came wrapped in data or data.data
+              if (p.data && p.data._id) return p.data._id;
+              if (p.data && p.data.id) return p.data.id;
+              return null;
+            }
+
+            const mappedProducts = orderData.items.map(i => ({
+              product: resolveProductId(i),
+              quantity: i.quantity || 1
+            }));
+
+            const missing = mappedProducts.filter(p => !p.product);
+            if (missing.length > 0) {
+              console.error('Error: algunos items del carrito no tienen product id resuelto', orderData.items, mappedProducts);
+              alert('No se pudo enviar el pedido: algunos productos del carrito no tienen identificador válido. Revisa el carrito.');
+              return;
+            }
+
+            console.log('Enviando productos al backend:', mappedProducts);
+
+            const apiBase = window.API_BASE || 'http://localhost:5000';
+            const token = localStorage.getItem('token');
+            const res = await fetch(apiBase + '/api/sales', {
+              method: 'POST',
+              headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'Authorization': 'Bearer ' + token } : {}),
+              body: JSON.stringify({
+                // saleNumber required by backend schema
+                saleNumber: orderData.orderNumber,
+                customer: { name: orderData.contactInfo.name, phone: orderData.deliveryInfo.phone, email: orderData.contactInfo.email },
+                products: mappedProducts,
+                saleType: 'online',
+                paymentMethod: orderData.paymentMethod,
+                notes: orderData.deliveryInfo.references,
+                deliveryInfo: orderData.deliveryInfo,
+                contactInfo: orderData.contactInfo,
+                totals: orderData.totals || {}
+              })
+            });
+
+            if (!res.ok) {
+              const json = await res.text();
+              console.warn('No se pudo guardar en backend:', res.status, json);
+              alert('Error al registrar el pedido en el servidor. Revisa la consola para más detalles.');
+            } else {
+              const json = await res.json();
+              console.log('✅ Pedido registrado en backend:', json.data && json.data.sale ? json.data.sale : json);
+            }
+          } catch (err) {
+            console.error('Error enviando pedido al backend:', err);
+            alert('Error al enviar el pedido al servidor. Revisa la consola.');
+          }
+        })();
+        
+        // Simular procesamiento
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        // Si es tarjeta, ir a pagoenlinea.html
+        if (paymentMethod === 'card') {
+          console.log('🔄 Redirigiendo a pagoenlinea.html');
+          window.location.href = 'pagoenlinea.html';
+          return;
+        }
+
+        console.log('✅ Mostrando confirmación para método:', paymentMethod);
+        
+        // Si es otro método, mostrar confirmación y ir a despacho
+        const modal = new bootstrap.Modal(document.getElementById('successModal'));
+        
+        document.getElementById('orderNumber').textContent = orderNumber;
+        document.getElementById('orderTotal').textContent = '€' + totals.total.toFixed(2);
+        document.getElementById('estimatedTime').textContent = '30-45 minutos';
+
+        modal.show();
+
+        // Limpiar carrito — sin redirección para depuración (F12)
+        setTimeout(() => {
+          AppState.cart = [];
+          localStorage.setItem('cart', JSON.stringify(AppState.cart));
+          console.log('🚚 Carrito limpiado; redirección deshabilitada para depuración (F12).');
+          // Nota: la redirección a 'despacho.html' se ha desactivado para que puedas
+          // inspeccionar la petición y la respuesta en las DevTools (F12).
+        }, 3000);
+
+      } catch (error) {
+        console.error('Error en confirmOrder:', error);
+        confirmBtn.innerHTML = originalText;
+        confirmBtn.disabled = false;
+        alert('Error al procesar el pedido: ' + error.message);
+      }
+    }
+
+    // Validar formulario
+    function validateForm() {
+      const requiredFields = document.querySelectorAll('#deliveryForm [required]');
+      let isValid = true;
+
+      requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+          field.classList.add('is-invalid');
+          isValid = false;
+        } else {
+          field.classList.remove('is-invalid');
+        }
+      });
+
+      if (!document.getElementById('termsCheck').checked) {
+        ApiService.showNotification('Debes aceptar los términos y condiciones', 'warning');
+        isValid = false;
+      }
+
+      return isValid;
+    }
+
+    // Obtener datos del formulario
+    function getFormData() {
+      const form = document.getElementById('deliveryForm');
+      const formData = new FormData(form);
+      const data = {};
+
+      for (let [key, value] of formData) {
+        data[key] = value;
+      }
+
+      // Agregar campos adicionales
+      data.contactName = document.querySelector('input[name="contactName"]').value;
+      data.email = document.querySelector('input[name="email"]').value;
+
+      return data;
+    }
+
+    // Guardar información del usuario
+    function saveUserInfo(formData) {
+      if (AppState.currentUser) {
+        const userPreferences = localStorage.getItem('user_preferences') ? JSON.parse(localStorage.getItem('user_preferences')) : {};
+        userPreferences.deliveryAddress = {
+          street: formData.street,
+          city: formData.city,
+          zipCode: formData.zipCode
+        };
+        localStorage.setItem('user_preferences', JSON.stringify(userPreferences));
+      }
+    }
+
+    // Prevenir envío del formulario con Enter
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+      }
+    });
+  </script>
+
+  <!-- Modal de Confirmación (oculto inicialmente) -->
+  <div class="modal fade" id="successModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-5">
+          <div class="mb-4">
+            <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+          </div>
+          <h4 class="mb-3">¡Pedido Confirmado!</h4>
+          <p class="text-muted mb-4">Tu pedido ha sido recibido y está siendo preparado.</p>
+          
+          <div class="alert alert-info mb-4">
+            <p class="mb-2"><strong>Número de pedido:</strong> <span id="orderNumber">#ORD-0000</span></p>
+            <p class="mb-2"><strong>Total:</strong> <span id="orderTotal">€0.00</span></p>
+            <p class="mb-0"><strong>Tiempo estimado:</strong> <span id="estimatedTime">30-45 min</span></p>
+          </div>
+
+          <p class="text-muted mb-4">
+            Hemos enviado un correo de confirmación con los detalles de tu pedido.
+          </p>
+
+          <div class="d-grid gap-2">
+            <a href="despacho.html" class="btn btn-primary">
+              <i class="fas fa-map-marker-alt me-2"></i>Seguir Mi Pedido
+            </a>
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal" onclick="window.location.href='catalogo.html'">
+              <i class="fas fa-utensils me-2"></i>Seguir Comprando
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mediterráneo - Seguimiento de Despacho</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="catalogo.html">
+        <i class="fas fa-utensils me-2"></i>Mediterráneo
+      </a>
+      <div class="d-flex">
+        <a href="catalogo.html" class="btn btn-outline-primary">
+          <i class="fas fa-store me-1"></i> Seguir Comprando
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-5">
+    <div class="card shadow">
+      <div class="card-header bg-primary text-white">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <h3 class="mb-2">Seguimiento de Pedido</h3>
+            <p class="mb-0">Código: <strong id="trackingOrderNumber">#ORD-7842</strong> • Total: <strong id="trackingOrderTotal">€68.30</strong></p>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <div class="btn-group">
+              <button class="btn btn-light btn-sm">
+                <i class="fas fa-share-alt me-1"></i> Compartir
+              </button>
+              <button class="btn btn-light btn-sm">
+                <i class="fas fa-print me-1"></i> Imprimir
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Timeline de estado -->
+        <div class="status-timeline">
+          <div class="status-step">
+            <div class="step-icon completed">
+              <i class="fas fa-check"></i>
+            </div>
+            <div class="step-info">
+              <h6 class="mb-1">Pedido Confirmado</h6>
+              <p class="text-muted mb-0">Tu pedido ha sido recibido y confirmado</p>
+              <small class="text-muted" id="time-confirmed">Hace unos momentos</small>
+            </div>
+          </div>
+
+          <div class="status-step">
+            <div class="step-icon completed">
+              <i class="fas fa-utensils"></i>
+            </div>
+            <div class="step-info">
+              <h6 class="mb-1">En Preparación</h6>
+              <p class="text-muted mb-0">Nuestro chef está preparando tu pedido</p>
+              <small class="text-muted" id="time-preparing">Hace unos momentos</small>
+            </div>
+          </div>
+
+          <div class="status-step">
+            <div class="step-icon active">
+              <i class="fas fa-motorcycle"></i>
+            </div>
+            <div class="step-info">
+              <h6 class="mb-1">En Camino</h6>
+              <p class="text-muted mb-0">Tu pedido está en camino a tu dirección</p>
+              <small class="text-muted" id="time-delivery">En proceso</small>
+            </div>
+          </div>
+
+          <div class="status-step">
+            <div class="step-icon">
+              <i class="fas fa-home"></i>
+            </div>
+            <div class="step-info">
+              <h6 class="mb-1">Entregado</h6>
+              <p class="text-muted mb-0">Pedido entregado satisfactoriamente</p>
+              <small class="text-muted" id="time-delivered">Estimado: 30-45 min</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Información del repartidor -->
+        <div class="delivery-info mt-4">
+          <h5 class="mb-3">Información de Entrega</h5>
+          
+          <div class="driver-card">
+            <div class="driver-avatar">AR</div>
+            <div class="flex-grow-1">
+              <h6 class="mb-1">Andrés Rodríguez</h6>
+              <p class="text-muted mb-1">Repartidor asignado</p>
+              <div class="d-flex align-items-center">
+                <i class="fas fa-star text-warning me-1"></i>
+                <span class="fw-bold me-2">4.8</span>
+                <small class="text-muted">(124 entregas)</small>
+              </div>
+            </div>
+            <div class="text-end">
+              <button class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-phone me-1"></i> Llamar
+              </button>
+            </div>
+          </div>
+
+          <div class="row mt-3">
+            <div class="col-md-6">
+              <strong>Dirección de entrega:</strong>
+              <p class="mb-1" id="deliveryAddress">Calle Principal 123, 4ºB</p>
+              <p class="text-muted mb-0" id="deliveryCity">28001 Madrid, España</p>
+            </div>
+            <div class="col-md-6">
+              <strong>Instrucciones especiales:</strong>
+              <p class="text-muted mb-0" id="deliveryInstructions">Timbre 4ºB - Casa color azul</p>
+            </div>
+          </div>
+
+          <div class="row mt-3">
+            <div class="col-md-6">
+              <strong>Tiempo estimado de entrega:</strong>
+              <p class="mb-0"><span class="text-success fw-bold" id="estimatedTime">25 minutos</span></p>
+            </div>
+            <div class="col-md-6">
+              <strong>Distancia:</strong>
+              <p class="mb-0" id="deliveryDistance">2.3 km</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mapa (simulado) -->
+        <div class="mt-4">
+          <h5 class="mb-3">Ubicación en Tiempo Real</h5>
+          <div class="map-placeholder">
+            <div class="text-center py-5">
+              <i class="fas fa-map-marker-alt mb-3 text-muted" style="font-size: 3rem;"></i>
+              <p class="text-muted">Mapa de seguimiento en tiempo real</p>
+              <small class="text-muted">El repartidor se encuentra a <span id="driverDistance">1.2 km</span> de tu ubicación</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-outline-primary" onclick="refreshTracking()">
+            <i class="fas fa-redo me-1"></i> Actualizar
+          </button>
+          <button class="btn btn-outline-secondary">
+            <i class="fas fa-question-circle me-1"></i> Ayuda
+          </button>
+          <a href="anulacionpedido.html" class="btn btn-outline-danger ms-auto">
+            <i class="fas fa-times-circle me-1"></i> Cancelar Pedido
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/orders.js"></script>
+  <script>
+    let trackingInterval;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadTrackingData();
+      startTrackingUpdates();
+    });
+
+    function loadTrackingData() {
+      // Cargar datos del pedido desde localStorage
+      let trackingData = {
+        orderNumber: '#ORD-0000',
+        total: 0,
+        address: 'Sin dirección',
+        city: 'Sin ciudad',
+        instructions: 'Sin instrucciones',
+        estimatedTime: '30 minutos',
+        distance: '---',
+        driverDistance: '---'
+      };
+
+      try {
+        const currentOrder = localStorage.getItem('currentOrder');
+        if (currentOrder) {
+          const order = JSON.parse(currentOrder);
+          trackingData = {
+            orderNumber: order.orderNumber,
+            total: order.totals.total,
+            address: `${order.deliveryInfo.street}, ${order.deliveryInfo.zipCode}`,
+            city: order.deliveryInfo.city,
+            instructions: order.deliveryInfo.references || 'Sin instrucciones especiales',
+            estimatedTime: '30-45 minutos',
+            distance: '2.3 km',
+            driverDistance: '1.2 km'
+          };
+        }
+      } catch (error) {
+        console.error('Error cargando datos del pedido:', error);
+      }
+
+      document.getElementById('trackingOrderNumber').textContent = trackingData.orderNumber;
+      document.getElementById('trackingOrderTotal').textContent = `€${trackingData.total.toFixed(2)}`;
+      document.getElementById('deliveryAddress').textContent = trackingData.address;
+      document.getElementById('deliveryCity').textContent = trackingData.city;
+      document.getElementById('deliveryInstructions').textContent = trackingData.instructions;
+      document.getElementById('estimatedTime').textContent = trackingData.estimatedTime;
+      document.getElementById('deliveryDistance').textContent = trackingData.distance;
+      document.getElementById('driverDistance').textContent = trackingData.driverDistance;
+      
+      // Actualizar tiempos en la timeline
+      const now = new Date();
+      const confirmedTime = new Date(now.getTime() - 2 * 60000); // 2 minutos atrás
+      const preparingTime = new Date(now.getTime() - 1 * 60000); // 1 minuto atrás
+      const deliveryTime = new Date(now.getTime() + 30 * 60000); // 30 minutos adelante
+      
+      document.getElementById('time-confirmed').textContent = `${confirmedTime.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})} - Hoy`;
+      document.getElementById('time-preparing').textContent = `${preparingTime.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})} - Hoy`;
+      document.getElementById('time-delivery').textContent = `En proceso - ${now.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})}`;
+      document.getElementById('time-delivered').textContent = `Estimado: ${deliveryTime.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})} - Hoy`;
+    }
+
+    function startTrackingUpdates() {
+      trackingInterval = setInterval(updateTracking, 30000); // Actualizar cada 30 segundos
+    }
+
+    function updateTracking() {
+      // Simular actualización del estado
+      const activeStep = document.querySelector('.status-step .step-icon.active');
+      if (activeStep) {
+        activeStep.classList.remove('active');
+        activeStep.classList.add('completed');
+        activeStep.innerHTML = '<i class="fas fa-check"></i>';
+        
+        const nextStep = activeStep.closest('.status-step').nextElementSibling;
+        if (nextStep) {
+          const nextIcon = nextStep.querySelector('.step-icon');
+          nextIcon.classList.add('active');
+          
+          // Si llega a "Entregado", detener las actualizaciones
+          if (nextStep.querySelector('.fa-home')) {
+            clearInterval(trackingInterval);
+          }
+        }
+      }
+    }
+
+    function refreshTracking() {
+      // Simular refresco de datos
+      const event = new CustomEvent('trackingUpdated', {
+        detail: { timestamp: new Date().toLocaleTimeString() }
+      });
+      document.dispatchEvent(event);
+      
+      // Mostrar notificación
+      showNotification('Datos de seguimiento actualizados', 'success');
+    }
+
+    // Escuchar eventos de actualización
+    document.addEventListener('trackingUpdated', function(e) {
+      console.log('Tracking actualizado:', e.detail.timestamp);
+    });
+  </script>
+</body>
+</html>

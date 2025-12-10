@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+      <defs>
+        <linearGradient id="grad16" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#DAA520;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#B8860B;stop-opacity:1" />
+        </linearGradient>
+      </defs>
+      <rect width="200" height="200" fill="url(#grad16)"/>
+      <rect x="70" y="60" width="20" height="30" fill="#CD853F"/>
+      <rect x="100" y="70" width="20" height="30" fill="#DAA520"/>
+      <rect x="80" y="90" width="25" height="25" fill="#CD853F"/>
+      <ellipse cx="105" cy="115" rx="15" ry="8" fill="#FFD700"/>
+      <text x="100" y="180" font-size="16" fill="white" text-anchor="middle" font-weight="bold">Patatas</text>
+    </svg>

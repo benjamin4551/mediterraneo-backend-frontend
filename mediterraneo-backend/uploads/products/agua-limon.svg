@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+      <defs>
+        <linearGradient id="grad12" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#87CEEB;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#4169E1;stop-opacity:1" />
+        </linearGradient>
+      </defs>
+      <rect width="200" height="200" fill="url(#grad12)"/>
+      <rect x="75" y="50" width="50" height="80" fill="#E0FFFF" rx="3" stroke="#87CEEB" stroke-width="2"/>
+      <ellipse cx="100" cy="50" rx="25" ry="8" fill="#87CEEB"/>
+      <circle cx="110" cy="70" r="12" fill="#FFD700"/>
+      <path d="M 110 70 L 140 50" stroke="#FFA500" stroke-width="2"/>
+      <text x="100" y="180" font-size="16" fill="white" text-anchor="middle" font-weight="bold">Agua Limón</text>
+    </svg>

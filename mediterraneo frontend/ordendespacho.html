@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mediterráneo - Orden de Despacho</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Admin Navbar (consistent with admin pages) -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">
+        <i class="fas fa-utensils me-2"></i>Mediterráneo - Admin
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin">
+          <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarAdmin">
+          <ul class="navbar-nav me-auto">
+              <li class="nav-item">
+                  <a class="nav-link" href="adminproduct.html">
+                      <i class="fas fa-box me-1"></i>Productos
+                  </a>
+              </li>
+              <li class="nav-item">
+                  <a class="nav-link" href="adminusuarios.html">
+                      <i class="fas fa-users me-1"></i>Usuarios
+                  </a>
+              </li>
+              <li class="nav-item">
+                  <a class="nav-link active" href="ordendespacho.html">
+                      <i class="fas fa-shipping-fast me-1"></i>Despachos
+                  </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="registrodeventa.html">
+                  <i class="fas fa-chart-bar me-1"></i>Reportes
+                </a>
+              </li>
+          </ul>
+
+          <div class="d-flex">
+              <a href="catalogo.html" class="btn btn-outline-primary me-2">
+                  <i class="fas fa-store me-1"></i>Ir a Tienda
+              </a>
+              <div class="dropdown">
+                  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                      <i class="fas fa-user-cog me-1"></i>Admin
+                  </button>
+                  <ul class="dropdown-menu">
+                      <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Mi Perfil</a></li>
+                      <li><a class="dropdown-item" href="registrodeventa.html"><i class="fas fa-receipt me-2"></i>Registro Ventas</a></li>
+                      <li><hr class="dropdown-divider"></li>
+                      <li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión</a></li>
+                  </ul>
+              </div>
+          </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>Gestión de Órdenes de Despacho</h2>
+      <div class="btn-group">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newDispatchModal">
+          <i class="fas fa-plus me-1"></i> Nueva Orden
+        </button>
+        <button class="btn btn-outline-primary" onclick="exportDispatchData()">
+          <i class="fas fa-download me-1"></i> Exportar
+        </button>
+      </div>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="stats-card text-center">
+          <div class="text-primary">
+            <i class="fas fa-clock fa-2x mb-2"></i>
+          </div>
+          <h4 class="text-primary" id="pendingCount">24</h4>
+          <p class="text-muted mb-0">Pendientes</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stats-card text-center">
+          <div class="text-success">
+            <i class="fas fa-motorcycle fa-2x mb-2"></i>
+          </div>
+          <h4 class="text-success" id="onTheWayCount">42</h4>
+          <p class="text-muted mb-0">En Camino</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stats-card text-center">
+          <div class="text-info">
+            <i class="fas fa-check-circle fa-2x mb-2"></i>
+          </div>
+          <h4 class="text-info" id="completedCount">156</h4>
+          <p class="text-muted mb-0">Completados Hoy</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stats-card text-center">
+          <div class="text-warning">
+            <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+          </div>
+          <h4 class="text-warning" id="issuesCount">3</h4>
+          <p class="text-muted mb-0">Incidencias</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Estado</label>
+            <select class="form-select" id="statusFilter" onchange="filterDispatch()">
+              <option value="">Todos los estados</option>
+              <option value="pending">Pendiente</option>
+              <option value="assigned">Asignado</option>
+              <option value="on_the_way">En Camino</option>
+              <option value="delivered">Entregado</option>
+              <option value="cancelled">Cancelado</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Repartidor</label>
+            <select class="form-select" id="driverFilter" onchange="filterDispatch()">
+              <option value="">Todos los repartidores</option>
+              <option value="AR">Andrés Rodríguez</option>
+              <option value="ML">María López</option>
+              <option value="JM">Javier Martín</option>
+              <option value="unassigned">Sin asignar</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Fecha Desde</label>
+            <input type="date" class="form-control" id="dateFromFilter" onchange="filterDispatch()">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Fecha Hasta</label>
+            <input type="date" class="form-control" id="dateToFilter" onchange="filterDispatch()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de órdenes -->
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover" id="dispatchTable">
+            <thead class="table-light">
+              <tr>
+                <th># Orden</th>
+                <th>Cliente</th>
+                <th>Dirección</th>
+                <th>Repartidor</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Tiempo Estimado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="dispatchTableBody">
+              <!-- Las órdenes se cargan dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Paginación -->
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <div id="dispatchCount">Mostrando 0 de 0 órdenes</div>
+          <nav>
+            <ul class="pagination mb-0" id="dispatchPagination">
+              <!-- La paginación se genera dinámicamente -->
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Nueva Orden -->
+  <div class="modal fade" id="newDispatchModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Crear Nueva Orden de Despacho</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="newDispatchForm">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Número de Pedido</label>
+                <select class="form-select" id="orderSelect" required>
+                  <option value="">Seleccionar pedido...</option>
+                  <!-- Las opciones se cargan dinámicamente -->
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Repartidor</label>
+                <select class="form-select" id="driverSelect" required>
+                  <option value="">Seleccionar repartidor...</option>
+                  <option value="AR">Andrés Rodríguez (Moto)</option>
+                  <option value="ML">María López (Coche)</option>
+                  <option value="JM">Javier Martín (Bicicleta)</option>
+                </select>
+              </div>
+              <div class="col-12 mb-3">
+                <label class="form-label">Instrucciones Especiales</label>
+                <textarea class="form-control" id="dispatchInstructions" rows="3" placeholder="Instrucciones para el repartidor..."></textarea>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Hora de Entrega Estimada</label>
+                <input type="time" class="form-control" id="estimatedTime">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Prioridad</label>
+                <select class="form-select" id="prioritySelect">
+                  <option value="normal">Normal</option>
+                  <option value="high">Alta</option>
+                  <option value="urgent">Urgente</option>
+                </select>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="createDispatchOrder()">Crear Orden</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    let currentDispatchPage = 1;
+    const dispatchesPerPage = 10;
+    let allDispatches = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadDispatchData();
+      loadPendingOrders();
+    });
+
+    function loadDispatchData() {
+      // Datos de ejemplo - en producción vendrían de la API
+      allDispatches = [
+        {
+          id: 'DESP-7842',
+          orderNumber: 'ORD-7842',
+          customer: { name: 'Ana Martínez', phone: '+34 600 123 456' },
+          address: { street: 'Calle Principal 123, 4ºB', city: '28001 Madrid' },
+          driver: { id: 'AR', name: 'Andrés Rodríguez', vehicle: 'Moto 125cc' },
+          total: 68.30,
+          status: 'assigned',
+          estimatedDelivery: '25 min',
+          deliveryTime: '16:20',
+          createdAt: '2024-09-15 15:30'
+        },
+        {
+          id: 'DESP-7841',
+          orderNumber: 'ORD-7841',
+          customer: { name: 'Carlos Rodríguez', phone: '+34 600 234 567' },
+          address: { street: 'Av. Libertad 45, 2ºA', city: '28004 Madrid' },
+          driver: { id: 'ML', name: 'María López', vehicle: 'Coche' },
+          total: 42.50,
+          status: 'delivered',
+          estimatedDelivery: 'Completado',
+          deliveryTime: '15:45',
+          createdAt: '2024-09-15 14:15'
+        },
+        {
+          id: 'DESP-7840',
+          orderNumber: 'ORD-7840',
+          customer: { name: 'María García', phone: '+34 600 345 678' },
+          address: { street: 'C/ Sol 78, 1ºD', city: '28013 Madrid' },
+          driver: null,
+          total: 38.75,
+          status: 'pending',
+          estimatedDelivery: '-',
+          deliveryTime: 'Esperando repartidor',
+          createdAt: '2024-09-15 13:45'
+        }
+      ];
+
+      updateDispatchStats();
+      renderDispatchTable();
+    }
+
+    function updateDispatchStats() {
+      const pending = allDispatches.filter(d => d.status === 'pending').length;
+      const onTheWay = allDispatches.filter(d => d.status === 'assigned' || d.status === 'on_the_way').length;
+      const completed = allDispatches.filter(d => d.status === 'delivered').length;
+      const issues = allDispatches.filter(d => d.status === 'cancelled' || d.status === 'problem').length;
+
+      document.getElementById('pendingCount').textContent = pending;
+      document.getElementById('onTheWayCount').textContent = onTheWay;
+      document.getElementById('completedCount').textContent = completed;
+      document.getElementById('issuesCount').textContent = issues;
+    }
+
+    function renderDispatchTable() {
+      const filteredDispatches = filterDispatches();
+      const startIndex = (currentDispatchPage - 1) * dispatchesPerPage;
+      const paginatedDispatches = filteredDispatches.slice(startIndex, startIndex + dispatchesPerPage);
+
+      const tableBody = document.getElementById('dispatchTableBody');
+      tableBody.innerHTML = paginatedDispatches.map(dispatch => `
+        <tr>
+          <td><strong>${dispatch.id}</strong></td>
+          <td>
+            <div>
+              <strong>${dispatch.customer.name}</strong>
+              <div class="text-muted small">${dispatch.customer.phone}</div>
+            </div>
+          </td>
+          <td>
+            <div>
+              ${dispatch.address.street}
+              <div class="text-muted small">${dispatch.address.city}</div>
+            </div>
+          </td>
+          <td>
+            ${dispatch.driver ? `
+              <div class="d-flex align-items-center">
+                <div class="driver-avatar">${dispatch.driver.id}</div>
+                <div>
+                  <div>${dispatch.driver.name}</div>
+                  <small class="text-muted">${dispatch.driver.vehicle}</small>
+                </div>
+              </div>
+            ` : '<div class="text-muted">Sin asignar</div>'}
+          </td>
+          <td>€${dispatch.total.toFixed(2)}</td>
+          <td>${getStatusBadge(dispatch.status)}</td>
+          <td>
+            <div class="${dispatch.status === 'assigned' ? 'text-success fw-bold' : 'text-muted'}">
+              ${dispatch.estimatedDelivery}
+            </div>
+            <small class="text-muted">${dispatch.deliveryTime}</small>
+          </td>
+          <td>
+            <div class="btn-group">
+              <button class="btn btn-sm btn-outline-primary" onclick="viewDispatch('${dispatch.id}')">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-warning" onclick="editDispatch('${dispatch.id}')">
+                <i class="fas fa-edit"></i>
+              </button>
+              ${!dispatch.driver ? `
+                <button class="btn btn-sm btn-outline-success" onclick="assignDriver('${dispatch.id}')">
+                  <i class="fas fa-user-plus"></i>
+                </button>
+              ` : `
+                <button class="btn btn-sm btn-outline-info" onclick="contactDriver('${dispatch.id}')">
+                  <i class="fas fa-phone"></i>
+                </button>
+              `}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      updatePagination(filteredDispatches.length);
+      document.getElementById('dispatchCount').textContent = 
+        `Mostrando ${paginatedDispatches.length} de ${filteredDispatches.length} órdenes`;
+    }
+
+    function getStatusBadge(status) {
+      const statusConfig = {
+        'pending': { class: 'warning', text: 'Pendiente' },
+        'assigned': { class: 'info', text: 'Asignado' },
+        'on_the_way': { class: 'primary', text: 'En Camino' },
+        'delivered': { class: 'success', text: 'Entregado' },
+        'cancelled': { class: 'danger', text: 'Cancelado' }
+      };
+
+      const config = statusConfig[status] || { class: 'secondary', text: status };
+      return `<span class="badge bg-${config.class}">${config.text}</span>`;
+    }
+
+    function filterDispatches() {
+      const statusFilter = document.getElementById('statusFilter').value;
+      const driverFilter = document.getElementById('driverFilter').value;
+      const dateFrom = document.getElementById('dateFromFilter').value;
+      const dateTo = document.getElementById('dateToFilter').value;
+
+      return allDispatches.filter(dispatch => {
+        const matchesStatus = !statusFilter || dispatch.status === statusFilter;
+        const matchesDriver = !driverFilter || 
+          (driverFilter === 'unassigned' ? !dispatch.driver : 
+           dispatch.driver && dispatch.driver.id === driverFilter);
+        const matchesDate = (!dateFrom || dispatch.createdAt >= dateFrom) && 
+                          (!dateTo || dispatch.createdAt <= dateTo);
+
+        return matchesStatus && matchesDriver && matchesDate;
+      });
+    }
+
+    function filterDispatch() {
+      currentDispatchPage = 1;
+      renderDispatchTable();
+    }
+
+    function updatePagination(totalItems) {
+      const totalPages = Math.ceil(totalItems / dispatchesPerPage);
+      const pagination = document.getElementById('dispatchPagination');
+      
+      let paginationHTML = '';
+      
+      // Botón anterior
+      paginationHTML += `
+        <li class="page-item ${currentDispatchPage === 1 ? 'disabled' : ''}">
+          <a class="page-link" href="#" onclick="changeDispatchPage(${currentDispatchPage - 1})">Anterior</a>
+        </li>
+      `;
+
+      // Números de página
+      for (let i = 1; i <= totalPages; i++) {
+        paginationHTML += `
+          <li class="page-item ${currentDispatchPage === i ? 'active' : ''}">
+            <a class="page-link" href="#" onclick="changeDispatchPage(${i})">${i}</a>
+          </li>
+        `;
+      }
+
+      // Botón siguiente
+      paginationHTML += `
+        <li class="page-item ${currentDispatchPage === totalPages ? 'disabled' : ''}">
+          <a class="page-link" href="#" onclick="changeDispatchPage(${currentDispatchPage + 1})">Siguiente</a>
+        </li>
+      `;
+
+      pagination.innerHTML = paginationHTML;
+    }
+
+    function changeDispatchPage(page) {
+      currentDispatchPage = page;
+      renderDispatchTable();
+    }
+
+    function loadPendingOrders() {
+      // En producción, cargaría órdenes pendientes de la API
+      const orderSelect = document.getElementById('orderSelect');
+      const pendingOrders = [
+        { id: 'ORD-7842', customer: 'Ana Martínez', total: 68.30 },
+        { id: 'ORD-7840', customer: 'María García', total: 38.75 },
+        { id: 'ORD-7839', customer: 'Carlos López', total: 52.10 }
+      ];
+
+      orderSelect.innerHTML = '<option value="">Seleccionar pedido...</option>' +
+        pendingOrders.map(order => 
+          `<option value="${order.id}">${order.id} - ${order.customer} - €${order.total.toFixed(2)}</option>`
+        ).join('');
+    }
+
+    function createDispatchOrder() {
+      const orderId = document.getElementById('orderSelect').value;
+      const driverId = document.getElementById('driverSelect').value;
+      
+      if (!orderId || !driverId) {
+        alert('Por favor completa todos los campos obligatorios');
+        return;
+      }
+
+      // En producción, aquí se enviaría a la API
+      alert(`Orden de despacho creada para ${orderId} con repartidor ${driverId}`);
+      
+      const modal = bootstrap.Modal.getInstance(document.getElementById('newDispatchModal'));
+      modal.hide();
+      
+      // Recargar datos
+      loadDispatchData();
+    }
+
+    function assignDriver(dispatchId) {
+      const dispatch = allDispatches.find(d => d.id === dispatchId);
+      if (dispatch) {
+        dispatch.driver = { id: 'AR', name: 'Andrés Rodríguez', vehicle: 'Moto 125cc' };
+        dispatch.status = 'assigned';
+        dispatch.estimatedDelivery = '30 min';
+        dispatch.deliveryTime = new Date(Date.now() + 30*60000).toLocaleTimeString('es-ES', { 
+          hour: '2-digit', minute: '2-digit' 
+        });
+        
+        renderDispatchTable();
+        updateDispatchStats();
+        showNotification('Repartidor asignado correctamente', 'success');
+      }
+    }
+
+    function exportDispatchData() {
+      // Simular exportación de datos
+      showNotification('Datos de despacho exportados correctamente', 'info');
+    }
+
+    function viewDispatch(dispatchId) {
+      // Redirigir a la vista de detalle del despacho
+      window.location.href = `despacho.html?dispatch=${dispatchId}`;
+    }
+
+    function editDispatch(dispatchId) {
+      // Abrir modal de edición
+      alert(`Editando despacho: ${dispatchId}`);
+    }
+
+    function contactDriver(dispatchId) {
+      const dispatch = allDispatches.find(d => d.id === dispatchId);
+      if (dispatch && dispatch.driver) {
+        alert(`Contactando a ${dispatch.driver.name}...`);
+      }
+    }
+  </script>
+</body>
+</html>

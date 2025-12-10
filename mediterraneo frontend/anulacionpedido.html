@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mediterráneo - Anulación de Pedido</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="catalogo.html">
+        <i class="fas fa-utensils me-2"></i>Mediterráneo
+      </a>
+      <div class="d-flex">
+        <a href="pedidoonline.html" class="btn btn-outline-primary">
+          <i class="fas fa-arrow-left me-1"></i> Volver al Pedido
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card shadow">
+          <div class="card-body p-4">
+            <div class="text-center mb-4">
+              <i class="fas fa-exclamation-triangle text-warning mb-3" style="font-size: 3rem;"></i>
+              <h3 class="mb-2">Anular Pedido</h3>
+              <p class="text-muted">¿Estás seguro de que deseas cancelar tu pedido?</p>
+            </div>
+
+            <!-- Información del Pedido -->
+            <div class="mb-4">
+              <h5 class="mb-3">Pedido <span id="orderNumber">#ORD-7842</span></h5>
+              
+              <div id="orderItems">
+                <!-- Los items se cargan dinámicamente -->
+              </div>
+
+              <div class="bg-light p-3 rounded mt-3">
+                <div class="d-flex justify-content-between fw-bold">
+                  <span>Total del Pedido:</span>
+                  <span id="orderTotal">€68.30</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Temporizador -->
+            <div class="alert alert-warning">
+              <div class="text-center">
+                <h5>Tiempo Restante para Cancelar</h5>
+                <div class="countdown display-6 text-danger" id="countdown">10:00</div>
+                <p class="text-muted mb-0">Después de este tiempo no podrás cancelar el pedido</p>
+              </div>
+            </div>
+
+            <!-- Razones de cancelación -->
+            <div class="reason-options">
+              <h5 class="mb-3">Selecciona el motivo de cancelación</h5>
+              
+              <div class="reason-option" onclick="selectReason(this, 'change_mind')">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="cancelReason" value="change_mind">
+                  <label class="form-check-label fw-bold">
+                    Cambié de opinión
+                  </label>
+                  <p class="text-muted mb-0 mt-1">Ya no quiero recibir el pedido</p>
+                </div>
+              </div>
+
+              <div class="reason-option" onclick="selectReason(this, 'better_price')">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="cancelReason" value="better_price">
+                  <label class="form-check-label fw-bold">
+                    Encontré un precio mejor
+                  </label>
+                  <p class="text-muted mb-0 mt-1">Encontré el mismo producto a menor precio</p>
+                </div>
+              </div>
+
+              <div class="reason-option" onclick="selectReason(this, 'delivery_issue')">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="cancelReason" value="delivery_issue">
+                  <label class="form-check-label fw-bold">
+                    Problemas de entrega
+                  </label>
+                  <p class="text-muted mb-0 mt-1">No estaré disponible para recibir el pedido</p>
+                </div>
+              </div>
+
+              <div class="reason-option" onclick="selectReason(this, 'other')">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="cancelReason" value="other">
+                  <label class="form-check-label fw-bold">
+                    Otro motivo
+                  </label>
+                  <p class="text-muted mb-0 mt-1">Especifica en los comentarios</p>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <label class="form-label">Comentarios adicionales</label>
+                <textarea class="form-control" id="cancelComments" rows="3" placeholder="Describe el motivo de la cancelación..."></textarea>
+              </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="d-grid gap-2 mt-4">
+              <button class="btn btn-danger btn-lg" id="confirmCancelBtn" onclick="confirmCancellation()">
+                <i class="fas fa-times-circle me-2"></i>Confirmar Cancelación
+              </button>
+              <button class="btn btn-outline-secondary" onclick="window.location.href='pedidoonline.html'">
+                <i class="fas fa-arrow-left me-2"></i>Mantener Pedido
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal de confirmación -->
+  <div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-5">
+          <div class="mb-4">
+            <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+          </div>
+          <h4 class="mb-3">¡Pedido Cancelado!</h4>
+          <p class="text-muted mb-4">Tu pedido <span id="cancelledOrderNumber"></span> ha sido cancelado exitosamente.</p>
+          <p class="mb-3"><strong>Reembolso procesado: <span id="refundAmount"></span></strong></p>
+          <p class="text-muted mb-4">El reembolso se reflejará en tu cuenta en 3-5 días hábiles.</p>
+          <div class="d-grid gap-2">
+            <a href="catalogo.html" class="btn btn-primary">Seguir Comprando</a>
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/orders.js"></script>
+  <script>
+    // Cargar datos del pedido
+    document.addEventListener('DOMContentLoaded', function() {
+      loadOrderData();
+      startCountdown();
+    });
+
+    function loadOrderData() {
+      // En una implementación real, esto vendría de la API
+      const orderData = {
+        orderNumber: '#ORD-7842',
+        items: [
+          { name: 'Paella Valenciana', quantity: 2, price: 24.90, total: 49.80 },
+          { name: 'Moussaka Griega', quantity: 1, price: 18.50, total: 18.50 }
+        ],
+        total: 68.30
+      };
+
+      document.getElementById('orderNumber').textContent = orderData.orderNumber;
+      document.getElementById('orderTotal').textContent = `€${orderData.total.toFixed(2)}`;
+      
+      const orderItemsContainer = document.getElementById('orderItems');
+      orderItemsContainer.innerHTML = orderData.items.map(item => `
+        <div class="order-item">
+          <div class="item-image">
+            <i class="fas fa-utensils"></i>
+          </div>
+          <div class="flex-grow-1">
+            <h6 class="mb-1">${item.name}</h6>
+            <div class="d-flex justify-content-between">
+              <span>Cantidad: ${item.quantity}</span>
+              <span class="fw-bold">€${item.total.toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function startCountdown() {
+      let timeLeft = 600; // 10 minutos en segundos
+      
+      function updateCountdown() {
+        if (timeLeft > 0) {
+          timeLeft--;
+          const minutes = Math.floor(timeLeft / 60);
+          const seconds = timeLeft % 60;
+          document.getElementById('countdown').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        } else {
+          document.getElementById('countdown').textContent = "00:00";
+          document.getElementById('confirmCancelBtn').disabled = true;
+          document.getElementById('confirmCancelBtn').innerHTML = 
+            '<i class="fas fa-times-circle me-2"></i>Tiempo agotado';
+        }
+      }
+      
+      setInterval(updateCountdown, 1000);
+    }
+    
+    function selectReason(element, reason) {
+      document.querySelectorAll('.reason-option').forEach(opt => {
+        opt.classList.remove('selected');
+      });
+      element.classList.add('selected');
+      element.querySelector('input[type="radio"]').checked = true;
+    }
+    
+    function confirmCancellation() {
+      const reason = document.querySelector('input[name="cancelReason"]:checked');
+      const comments = document.getElementById('cancelComments').value;
+      
+      if (!reason) {
+        alert('Por favor selecciona un motivo de cancelación');
+        return;
+      }
+
+      // En una implementación real, aquí se llamaría a la API
+      document.getElementById('cancelledOrderNumber').textContent = document.getElementById('orderNumber').textContent;
+      document.getElementById('refundAmount').textContent = document.getElementById('orderTotal').textContent;
+      
+      const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+      modal.show();
+    }
+  </script>
+</body>
+</html>

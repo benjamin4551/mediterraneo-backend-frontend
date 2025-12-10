@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mediterráneo - Administración de Usuarios</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-utensils me-2"></i>Mediterráneo - Admin
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarAdmin">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="adminproduct.html">
+                            <i class="fas fa-box me-1"></i>Productos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="adminusuarios.html">
+                            <i class="fas fa-users me-1"></i>Usuarios
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="ordendespacho.html">
+                            <i class="fas fa-shipping-fast me-1"></i>Despachos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="registrodeventa.html">
+                            <i class="fas fa-chart-bar me-1"></i>Reportes
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex">
+                    <a href="catalogo.html" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-store me-1"></i>Ir a Tienda
+                    </a>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-cog me-1"></i>Admin
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Mi Perfil</a></li>
+                            <li><a class="dropdown-item" href="registrodeventa.html"><i class="fas fa-receipt me-2"></i>Registro Ventas</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <!-- Header y Estadísticas -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h3 mb-1">Gestión de Usuarios</h1>
+                        <p class="text-muted mb-0">Administra los usuarios y permisos del sistema</p>
+                    </div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#userModal" onclick="openUserModal()">
+                        <i class="fas fa-user-plus me-1"></i>Nuevo Usuario
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas Rápidas -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="text-primary">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                    <div class="stat-number" id="totalUsers">0</div>
+                    <div class="text-muted">Total Usuarios</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="text-success">
+                        <i class="fas fa-user-check fa-2x"></i>
+                    </div>
+                    <div class="stat-number" id="activeUsers">0</div>
+                    <div class="text-muted">Activos</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="text-info">
+                        <i class="fas fa-user-tie fa-2x"></i>
+                    </div>
+                    <div class="stat-number" id="adminUsers">0</div>
+                    <div class="text-muted">Administradores</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="text-warning">
+                        <i class="fas fa-user-clock fa-2x"></i>
+                    </div>
+                    <div class="stat-number" id="newUsersMonth">0</div>
+                    <div class="text-muted">Nuevos este mes</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros y Búsqueda -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Rol</label>
+                        <select class="form-select" id="roleFilter" onchange="applyFilters()">
+                            <option value="">Todos los roles</option>
+                            <option value="customer">Clientes</option>
+                            <option value="staff">Staff</option>
+                            <option value="admin">Administradores</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Estado</label>
+                        <select class="form-select" id="statusFilter" onchange="applyFilters()">
+                            <option value="">Todos los estados</option>
+                            <option value="active">Activos</option>
+                            <option value="inactive">Inactivos</option>
+                            <option value="verified">Verificados</option>
+                            <option value="unverified">No verificados</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Ordenar por</label>
+                        <select class="form-select" id="sortFilter" onchange="applyFilters()">
+                            <option value="name">Nombre A-Z</option>
+                            <option value="name_desc">Nombre Z-A</option>
+                            <option value="email">Email A-Z</option>
+                            <option value="email_desc">Email Z-A</option>
+                            <option value="recent">Más recientes</option>
+                            <option value="oldest">Más antiguos</option>
+                            <option value="last_login">Último acceso</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Buscar</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="searchFilter" placeholder="Buscar usuarios..." oninput="applyFilters()">
+                            <button class="btn btn-outline-secondary" type="button" onclick="clearFilters()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Usuarios -->
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Lista de Usuarios</h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-muted" id="tableInfo">Mostrando 0 usuarios</span>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-secondary btn-sm" onclick="refreshUsers()">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="50">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="selectAll">
+                                    </div>
+                                </th>
+                                <th>Usuario</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                <th>Teléfono</th>
+                                <th>Estado</th>
+                                <th>Último Acceso</th>
+                                <th width="120">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- Los usuarios se cargarán aquí dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex gap-2">
+                        <select class="form-select form-select-sm" style="width: auto;" id="bulkAction">
+                            <option value="">Acción en lote</option>
+                            <option value="activate">Activar</option>
+                            <option value="deactivate">Desactivar</option>
+                            <option value="delete">Eliminar</option>
+                        </select>
+                        <button class="btn btn-sm btn-outline-primary" onclick="applyBulkAction()">Aplicar</button>
+                    </div>
+                    
+                    <nav>
+                        <ul class="pagination mb-0" id="pagination">
+                            <!-- La paginación se generará aquí -->
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Usuario -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="userModalTitle">Nuevo Usuario</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <input type="hidden" id="userId">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nombre *</label>
+                                <input type="text" class="form-control" id="userName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Apellido *</label>
+                                <input type="text" class="form-control" id="userLastName" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="userEmail" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Teléfono</label>
+                                <input type="tel" class="form-control" id="userPhone">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Contraseña <span id="passwordRequired">*</span></label>
+                                <input type="password" class="form-control" id="userPassword">
+                                <div class="form-text" id="passwordHelp">Dejar en blanco para no cambiar la contraseña</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Confirmar Contraseña <span id="confirmPasswordRequired">*</span></label>
+                                <input type="password" class="form-control" id="userConfirmPassword">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Rol *</label>
+                                <select class="form-select" id="userRole" required>
+                                    <option value="customer">Cliente</option>
+                                    <option value="staff">Staff</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Avatar</label>
+                                <input type="file" class="form-control" id="userAvatar" accept="image/*">
+                                <div class="form-text">Formatos: JPG, PNG. Máx. 1MB</div>
+                                <div id="avatarPreview" class="mt-2"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Dirección</label>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control" id="userStreet" placeholder="Calle y número">
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control" id="userCity" placeholder="Ciudad">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="userState" placeholder="Provincia">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="userZipCode" placeholder="Código Postal">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="userCountry" placeholder="País" value="España">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="userIsActive" checked>
+                                    <label class="form-check-label" for="userIsActive">Usuario activo</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="userEmailVerified">
+                                    <label class="form-check-label" for="userEmailVerified">Email verificado</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Preferencias de Notificación</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="notifyEmail" checked>
+                                        <label class="form-check-label" for="notifyEmail">Notificaciones por email</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="notifySMS">
+                                        <label class="form-check-label" for="notifySMS">Notificaciones por SMS</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Notas Internas</label>
+                            <textarea class="form-control" id="userNotes" rows="3" placeholder="Información adicional sobre el usuario..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="saveUserBtn" onclick="saveUser()">
+                        <i class="fas fa-save me-1"></i>Guardar Usuario
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmación Eliminación -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que deseas eliminar al usuario <strong id="deleteUserName"></strong>?</p>
+                    <p class="text-danger">Esta acción no se puede deshacer y eliminará permanentemente al usuario del sistema.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="fas fa-trash me-1"></i>Eliminar Usuario
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // Inicialización de la página de usuarios
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.adminUsersApp && typeof window.adminUsersApp.init === 'function') {
+                adminUsersApp.init();
+            }
+        });
+
+        // Manejo de campos de contraseña para nuevos usuarios vs edición
+        function togglePasswordRequired(isNew) {
+            const passwordRequired = document.getElementById('passwordRequired');
+            const confirmPasswordRequired = document.getElementById('confirmPasswordRequired');
+            const passwordHelp = document.getElementById('passwordHelp');
+            
+            if (isNew) {
+                passwordRequired.style.display = 'inline';
+                confirmPasswordRequired.style.display = 'inline';
+                passwordHelp.textContent = 'La contraseña debe tener al menos 6 caracteres';
+                document.getElementById('userPassword').required = true;
+                document.getElementById('userConfirmPassword').required = true;
+            } else {
+                passwordRequired.style.display = 'none';
+                confirmPasswordRequired.style.display = 'none';
+                passwordHelp.textContent = 'Dejar en blanco para no cambiar la contraseña';
+                document.getElementById('userPassword').required = false;
+                document.getElementById('userConfirmPassword').required = false;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mediterráneo - Iniciar Sesión</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="login-page">
+  <div class="container">
+    <div class="login-container">
+      <div class="login-header">
+        <h2><i class="fas fa-utensils me-2"></i>Mediterráneo</h2>
+        <p class="mb-0">Sistema de Gestión</p>
+      </div>
+      <div class="login-body">
+        <form id="loginForm">
+          <div class="mb-3">
+            <label class="form-label">Correo electrónico</label>
+            <input type="email" class="form-control" id="email" placeholder="usuario@mediterraneo.com" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Contraseña</label>
+            <div class="input-group">
+              <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+              <button type="button" class="btn btn-outline-secondary" id="togglePassword">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="remember">
+            <label class="form-check-label" for="remember">Recordar sesión</label>
+          </div>
+          <button type="submit" class="btn btn-login w-100">
+            <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+          </button>
+        </form>
+        
+        <div class="login-links mt-4">
+          <div class="d-flex justify-content-between">
+            <a href="recuperarcontra.html" class="text-decoration-none">
+              <i class="fas fa-key me-1"></i>¿Olvidaste tu contraseña?
+            </a>
+            <a href="inicioseguro.html" class="text-decoration-none">
+              <i class="fas fa-shield-alt me-1"></i>Acceso seguro
+            </a>
+          </div>
+          <hr class="my-3">
+          <div class="text-center">
+            <p class="text-muted mb-2">¿No tienes una cuenta?</p>
+            <a href="registro.html" class="btn btn-outline-primary btn-sm">
+              <i class="fas fa-user-plus me-1"></i>Crear Cuenta
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      const passwordInput = document.getElementById('password');
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+
+      try {
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Iniciando sesión...';
+        submitBtn.disabled = true;
+
+        const result = await AuthService.login(email, password);
+
+        submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>¡Éxito!';
+        submitBtn.classList.remove('btn-login');
+        submitBtn.classList.add('btn-success');
+
+        // Determinar redirección según rol
+        const isAdmin = (result && result.data && result.data.user && result.data.user.role === 'admin')
+          || (JSON.parse(localStorage.getItem('user') || 'null') || {}).role === 'admin';
+
+        setTimeout(() => {
+          window.location.href = isAdmin ? 'adminproduct.html' : 'catalogo.html';
+        }, 1000);
+        
+      } catch (error) {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        
+        // Mostrar alerta
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-danger alert-dismissible fade show mt-3';
+        alertDiv.innerHTML = `
+          <i class="fas fa-exclamation-circle me-2"></i>
+          ${error.message || 'Error al iniciar sesión'}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        const loginBody = document.querySelector('.login-body');
+        const existingAlert = loginBody.querySelector('.alert');
+        if (existingAlert) existingAlert.remove();
+        loginBody.insertBefore(alertDiv, loginBody.firstChild);
+      }
+    });
+
+    // Verificar si hay un redirect pendiente
+    if (sessionStorage.getItem('redirect_after_login')) {
+      const redirectMsg = document.createElement('div');
+      redirectMsg.className = 'alert alert-info alert-dismissible fade show mt-3';
+      redirectMsg.innerHTML = `
+        <i class="fas fa-info-circle me-2"></i>
+        Por favor inicia sesión para continuar con tu pedido
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      `;
+      document.querySelector('.login-body').prepend(redirectMsg);
+    }
+  </script>
+</body>
+</html>

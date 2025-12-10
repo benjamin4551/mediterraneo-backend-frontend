@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+      <defs>
+        <linearGradient id="grad7" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#D2691E;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#8B4513;stop-opacity:1" />
+        </linearGradient>
+      </defs>
+      <rect width="200" height="200" fill="url(#grad7)"/>
+      <rect x="40" y="50" width="50" height="60" fill="#CD853F" transform="rotate(-20 65 80)"/>
+      <rect x="110" y="50" width="50" height="60" fill="#CD853F" transform="rotate(20 135 80)"/>
+      <circle cx="100" cy="120" r="25" fill="#FF6347"/>
+      <text x="100" y="180" font-size="16" fill="white" text-anchor="middle" font-weight="bold">Bruschettas</text>
+    </svg>

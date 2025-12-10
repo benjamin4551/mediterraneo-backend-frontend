@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mediterráneo - Inicio Seguro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="secure-container">
+      <div class="secure-header">
+        <h2><i class="fas fa-shield-alt me-2"></i>Verificación de Seguridad</h2>
+        <p class="mb-0">Protegiendo tu cuenta con autenticación de dos factores</p>
+      </div>
+      <div class="secure-body">
+        <div class="text-center mb-4">
+          <i class="fas fa-mobile-alt text-primary mb-3" style="font-size: 3rem;"></i>
+          <h4 class="mb-2">Verificación en Dos Pasos</h4>
+          <p class="text-muted">Hemos enviado un código de 6 dígitos a tu dispositivo móvil</p>
+        </div>
+
+        <form id="secureForm">
+          <div class="mb-4">
+            <label class="form-label fw-bold">Código de Verificación</label>
+            <div class="verification-code">
+              <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+              <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+              <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+              <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+              <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+              <input type="text" maxlength="1" pattern="[0-9]" required class="verification-digit">
+            </div>
+            <div class="text-center mt-3">
+              <small class="text-muted">¿No recibiste el código? </small>
+              <a href="#" id="resendCode" class="text-decoration-none">Reenviar código</a>
+              <div id="resendTimer" class="text-muted small mt-1"></div>
+            </div>
+          </div>
+
+          <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" id="trustDevice">
+            <label class="form-check-label" for="trustDevice">
+              Confiar en este dispositivo durante 30 días
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 mb-3">
+            <i class="fas fa-lock me-2"></i>Verificar y Continuar
+          </button>
+        </form>
+
+        <div class="security-features">
+          <h6 class="mb-3"><i class="fas fa-info-circle me-2"></i>Medidas de Seguridad</h6>
+          <div class="d-flex align-items-center mb-2">
+            <i class="fas fa-check text-success me-2"></i>
+            <small>Autenticación de dos factores</small>
+          </div>
+          <div class="d-flex align-items-center mb-2">
+            <i class="fas fa-check text-success me-2"></i>
+            <small>Encriptación de extremo a extremo</small>
+          </div>
+          <div class="d-flex align-items-center">
+            <i class="fas fa-check text-success me-2"></i>
+            <small>Monitoreo de actividad sospechosa</small>
+          </div>
+        </div>
+
+        <div class="text-center mt-4">
+          <a href="iniciosesion.html" class="text-decoration-none">
+            <i class="fas fa-arrow-left me-1"></i> Volver al inicio de sesión
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de código reenviado -->
+  <div class="modal fade" id="resendModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <div class="mb-3">
+            <i class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>
+          </div>
+          <h5 class="mb-3">Código Reenviado</h5>
+          <p class="text-muted mb-0">Hemos enviado un nuevo código de verificación a tu dispositivo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let resendCooldown = 60; // 60 segundos para reenviar
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeVerification();
+      startResendTimer();
+    });
+
+    function initializeVerification() {
+      const inputs = document.querySelectorAll('.verification-digit');
+      
+      inputs.forEach((input, index) => {
+        input.addEventListener('input', (e) => {
+          // Solo permitir números
+          e.target.value = e.target.value.replace(/[^0-9]/g, '');
+          
+          // Auto-focus al siguiente input
+          if (e.target.value && index < inputs.length - 1) {
+            inputs[index + 1].focus();
+          }
+          
+          // Si es el último dígito y está lleno, verificar automáticamente
+          if (index === inputs.length - 1 && e.target.value) {
+            verifyCode();
+          }
+        });
+        
+        input.addEventListener('keydown', (e) => {
+          // Manejar tecla backspace
+          if (e.key === 'Backspace' && !e.target.value && index > 0) {
+            inputs[index - 1].focus();
+          }
+          
+          // Manejar flechas
+          if (e.key === 'ArrowLeft' && index > 0) {
+            inputs[index - 1].focus();
+          }
+          if (e.key === 'ArrowRight' && index < inputs.length - 1) {
+            inputs[index + 1].focus();
+          }
+        });
+        
+        input.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const pasteData = e.clipboardData.getData('text').replace(/[^0-9]/g, '');
+          if (pasteData.length === 6) {
+            inputs.forEach((input, i) => {
+              if (i < pasteData.length) {
+                input.value = pasteData[i];
+              }
+            });
+            inputs[5].focus();
+            verifyCode();
+          }
+        });
+      });
+
+      // Focus en el primer input al cargar
+      inputs[0].focus();
+    }
+
+    function startResendTimer() {
+      updateResendTimer();
+      const timerInterval = setInterval(() => {
+        if (resendCooldown > 0) {
+          resendCooldown--;
+          updateResendTimer();
+        } else {
+          clearInterval(timerInterval);
+          document.getElementById('resendCode').classList.remove('disabled');
+          document.getElementById('resendTimer').textContent = '';
+        }
+      }, 1000);
+    }
+
+    function updateResendTimer() {
+      const resendLink = document.getElementById('resendCode');
+      const timer = document.getElementById('resendTimer');
+      
+      if (resendCooldown > 0) {
+        resendLink.classList.add('disabled');
+        timer.textContent = `Podrás reenviar en ${resendCooldown} segundos`;
+      }
+    }
+
+    function verifyCode() {
+      const inputs = document.querySelectorAll('.verification-digit');
+      const code = Array.from(inputs).map(input => input.value).join('');
+      
+      if (code.length === 6) {
+        // Simular verificación (en producción, esto llamaría a la API)
+        document.getElementById('secureForm').classList.add('was-validated');
+        
+        // Simular delay de verificación
+        setTimeout(() => {
+          // Aquí iría la verificación real con la API
+          if (code === '123456') { // Código de prueba
+            window.location.href = 'catalogo.html';
+          } else {
+            showVerificationError('Código incorrecto. Por favor, intenta nuevamente.');
+          }
+        }, 1000);
+      }
+    }
+
+    function showVerificationError(message) {
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'alert alert-danger alert-dismissible fade show mt-3';
+      errorDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      `;
+      
+      document.querySelector('.secure-body').insertBefore(errorDiv, document.querySelector('.security-features'));
+      
+      // Limpiar inputs
+      document.querySelectorAll('.verification-digit').forEach(input => {
+        input.value = '';
+      });
+      document.querySelector('.verification-digit').focus();
+    }
+
+    document.getElementById('secureForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      verifyCode();
+    });
+
+    document.getElementById('resendCode').addEventListener('click', function(e) {
+      e.preventDefault();
+      if (resendCooldown === 0) {
+        // Reenviar código
+        resendCooldown = 60;
+        startResendTimer();
+        
+        const modal = new bootstrap.Modal(document.getElementById('resendModal'));
+        modal.show();
+      }
+    });
+  </script>
+</body>
+</html>
